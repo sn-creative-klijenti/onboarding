@@ -113,6 +113,7 @@
       <div id="sections"></div>
       <p class="foot-note">Zapneš li negde — preskoči i javi Nemanji. Popunjava se jednom, radi za vas do kraja projekta.</p>
       <button class="send" id="send">Pošalji odgovore ✅</button>
+      <div style="text-align:center;margin-top:10px;font-size:13.5px"><a href="#" id="wa2" style="color:var(--mut);text-decoration:underline">Problem sa slanjem? Pošalji odgovore preko WhatsApp-a</a></div>
       <div class="alt" id="alt">
         <button id="wa">Pošalji preko WhatsApp</button>
         <button id="cp">Kopiraj odgovore</button>
@@ -132,7 +133,7 @@
 <script>
 const NTFY = "https://ntfy.sh/sn-creative-onb-nnd-R4w8Tq1x";
 const KLIJENT = "N&ND Inženjering";
-const LS = "sn-onboarding-__SLUG__";
+const LS = "sn-onboarding-nnd";
 const WA_BROJ = "381691002949";
 
 const SEKCIJE = [
@@ -298,10 +299,10 @@ document.getElementById("send").addEventListener("click",async()=>{
     for(let i=0;i<out.length;i+=3400)delovi.push(out.slice(i,i+3400));
     for(let i=0;i<delovi.length;i++){
       const telo=`[${marker} deo ${i+1}/${delovi.length}]\n`+delovi[i];
-      try{await fetch(NTFY,{method:"POST",body:telo});}catch(_){try{navigator.sendBeacon(NTFY,telo);}catch(__){}}
+      try{await fetch(NTFY,{method:"POST",body:telo,signal:AbortSignal.timeout(8000)});}catch(_){try{navigator.sendBeacon(NTFY,telo);}catch(__){}}
     }
     await new Promise(r=>setTimeout(r,2000));
-    const g=await fetch(NTFY+"/json?poll=1&since=5m");
+    const g=await fetch(NTFY+"/json?poll=1&since=10m",{signal:AbortSignal.timeout(7000)});
     const primljeno=(await g.text()).split(marker).length-1;
     if(primljeno>=delovi.length){gotovo();return}
     throw new Error("nije potvrdjeno");
@@ -311,6 +312,7 @@ document.getElementById("send").addEventListener("click",async()=>{
     toast("Nije prošlo preko mreže — pošalji dugmetom ispod. 👇");
   }
 });
+document.getElementById("wa2").addEventListener("click",e=>{e.preventDefault();document.getElementById("wa").click();});
 document.getElementById("wa").addEventListener("click",()=>{
   const {out}=sastaviTekst();
   let t=out;
