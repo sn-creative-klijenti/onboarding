@@ -74,7 +74,8 @@
 
   <p class="foot-note">Zapneš li negde — preskoči i piši Nemanji. Popunjavaš jednom, radi za tebe do proleća.</p>
   <button class="send" id="send">Pošalji odgovore ✅</button>
-  <div class="alt" id="alt">
+  <div style="text-align:center;margin-top:10px;font-size:13.5px"><a href="#" id="wa2" style="color:var(--mut);text-decoration:underline">Problem sa slanjem? Pošalji odgovore preko WhatsApp-a</a></div>
+      <div class="alt" id="alt">
     <button id="wa">Pošalji preko WhatsApp</button>
     <button id="cp">Kopiraj odgovore</button>
   </div>
@@ -91,7 +92,7 @@
 <script>
 const NTFY = "https://ntfy.sh/sn-creative-onb-marko-X7g4Kp2v";
 const KLIJENT = "Marko Simić";
-const LS = "sn-onboarding-__SLUG__";
+const LS = "sn-onboarding-marko";
 const WA_BROJ = "381691002949";
 
 const SEKCIJE = [
@@ -236,10 +237,10 @@ document.getElementById("send").addEventListener("click",async()=>{
     for(let i=0;i<delovi.length;i++){
       const telo=`[${marker} deo ${i+1}/${delovi.length}]
 `+delovi[i];
-      try{await fetch(NTFY,{method:"POST",body:telo});}catch(_){try{navigator.sendBeacon(NTFY,telo);}catch(__){}}
+      try{await fetch(NTFY,{method:"POST",body:telo,signal:AbortSignal.timeout(8000)});}catch(_){try{navigator.sendBeacon(NTFY,telo);}catch(__){}}
     }
     await new Promise(r=>setTimeout(r,2000));
-    const g=await fetch(NTFY+"/json?poll=1&since=5m");
+    const g=await fetch(NTFY+"/json?poll=1&since=10m",{signal:AbortSignal.timeout(7000)});
     const primljeno=(await g.text()).split(marker).length-1;
     if(primljeno>=delovi.length){gotovo();return}
     throw new Error("nije potvrđeno");
@@ -249,6 +250,7 @@ document.getElementById("send").addEventListener("click",async()=>{
     toast("Nije prošlo preko mreže — pošalji dugmetom 'preko WhatsApp' ispod. 👇");
   }
 });
+document.getElementById("wa2").addEventListener("click",e=>{e.preventDefault();document.getElementById("wa").click();});
 document.getElementById("wa").addEventListener("click",()=>{
   const {out}=sastaviTekst();
   let t=out;
